@@ -1,0 +1,2 @@
+The previous output failed validation. Produce a complete replacement from the passages. Check every
+criterion index and citation. Copy exact quotes and return unknown when evidence is unavailable.

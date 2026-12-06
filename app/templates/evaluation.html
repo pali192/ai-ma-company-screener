@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block breadcrumb %}Evaluation{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Evaluation</h1><p>Measure screening quality against labeled fictional company fixtures.</p></div><button class="button primary" id="run-evaluation" data-running="{{ 'true' if running else 'false' }}" {% if running %}disabled{% endif %}>{{ 'Evaluating…' if running else 'Run offline evaluation' }}</button></div>
+<p class="notice">Offline results measure fixture processing with the deterministic demo provider. Live provider evaluation is available through the CLI with explicit paid authorization.</p>
+<p class="error" id="evaluation-error" role="alert">{{ error or '' }}</p>
+{% if report %}
+{% set metrics = report.metrics %}
+<section class="metric-grid evaluation-metrics" aria-label="Evaluation metrics">
+  {% for key, name in [('accuracy','Accuracy'),('precision','Macro precision'),('recall','Macro recall'),('macro_f1','Macro F1'),('structured_success','Schema validation'),('evidence_validity','Citation validity'),('unknown_accuracy','Unknown handling')] %}
+  <article class="card kpi"><span class="metric-title">{{ name }}</span><strong>{{ '%.0f%%'|format(metrics[key] * 100) if metrics[key] is not none else '—' }}</strong><small>{{ report.count }} {{ report.split }} cases</small></article>
+  {% endfor %}
+  <article class="card kpi"><span class="metric-title">Average latency</span><strong>{{ metrics.latency_ms }} <small>ms</small></strong><small>Estimated cost {{ '$%.4f'|format(metrics.cost) if metrics.cost is not none else 'unknown' }}</small></article>
+</section>
+<div class="dashboard-grid">
+  <section class="card">
+    <div class="panel-heading table-heading"><div><h2>Confusion matrix</h2><p>Actual fixture classifications against expected labels</p></div></div>
+    <div class="table-wrap"><table class="matrix">
+      <thead><tr><th>Expected / predicted</th>{% for label in ['FIT','NON-FIT','MAYBE','FAILED'] %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for expected, row in metrics.confusion_matrix.items() %}<tr><th scope="row">{{ expected }}</th>{% for label in ['FIT','NON-FIT','MAYBE','FAILED'] %}<td class="{{ 'diagonal' if expected == label }}">{{ row[label] }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <div class="panel-heading table-heading"><div><h2>Metrics by class</h2><p>Provider {{ report.provider|capitalize }} · {{ report.model }}</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Label</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+      <tbody>{% for label, row in metrics.per_class.items() %}<tr><th scope="row">{{ label }}</th><td>{{ '%.2f'|format(row.precision) }}</td><td>{{ '%.2f'|format(row.recall) }}</td><td>{{ '%.2f'|format(row.f1) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+<section class="card panel">
+  <div class="panel-heading"><h2>Failed examples</h2></div>
+  {% for case in report.cases if case.error or case.predicted != case.expected or case.unknown_disagreements %}
+  <div class="citation"><strong>{{ case.company }}</strong><p>Expected {{ case.expected }} · Predicted {{ case.predicted }}</p>{% if case.error %}<p>{{ case.error }}</p>{% endif %}{% if case.unknown_disagreements %}<p>Unknown field disagreements: {{ case.unknown_disagreements|join(', ') }}.</p>{% endif %}</div>
+  {% else %}<p class="muted">No failures or disagreements in this evaluation.</p>{% endfor %}
+</section>
+{% else %}
+<section class="card empty"><span class="empty-icon" aria-hidden="true">◫</span><h3>No evaluation has been run</h3><p>Run the offline evaluation to generate measured results for the held-out fixtures.</p></section>
+{% endif %}
+{% endblock %}

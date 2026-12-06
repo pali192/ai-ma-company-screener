@@ -1,0 +1,20 @@
+[
+  {"site":"kesselwerk","split":"development","classification":"FIT","unknown":[]},
+  {"site":"danube","split":"development","classification":"FIT","unknown":[]},
+  {"site":"alpen","split":"held-out","classification":"FIT","unknown":[]},
+  {"site":"vistula","split":"held-out","classification":"FIT","unknown":["revenue"]},
+  {"site":"morava","split":"held-out","classification":"FIT","unknown":["revenue","employees"]},
+  {"site":"helvetic","split":"held-out","classification":"FIT","unknown":[]},
+  {"site":"lumen","split":"held-out","classification":"FIT","unknown":[]},
+  {"site":"harbor","split":"development","classification":"NON-FIT","unknown":[]},
+  {"site":"edelweiss","split":"held-out","classification":"NON-FIT","unknown":["revenue"]},
+  {"site":"brick","split":"held-out","classification":"NON-FIT","unknown":["revenue"]},
+  {"site":"arctic","split":"held-out","classification":"NON-FIT","unknown":[]},
+  {"site":"atlantic","split":"held-out","classification":"NON-FIT","unknown":["revenue"]},
+  {"site":"citrine","split":"held-out","classification":"NON-FIT","unknown":["revenue"]},
+  {"site":"mosaic","split":"development","classification":"MAYBE","unknown":["country","revenue"]},
+  {"site":"vertex","split":"held-out","classification":"MAYBE","unknown":["industry","revenue","employees"]},
+  {"site":"boreal","split":"held-out","classification":"MAYBE","unknown":["industry","revenue"]},
+  {"site":"tauern","split":"held-out","classification":"MAYBE","unknown":["country","revenue"]},
+  {"site":"quartz","split":"held-out","classification":"MAYBE","unknown":["industry","revenue","employees"]}
+]

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ record.name }}{% endblock %}
+{% block breadcrumb %}Company details{% endblock %}
+{% macro citations(evidence) %}
+  {% for cite in evidence %}<div class="citation"><q>{{ cite.quote }}</q><a class="source-url" href="{{ cite.url }}" target="_blank" rel="noopener noreferrer">{{ cite.url }}</a></div>{% endfor %}
+{% endmacro %}
+{% block content %}
+<div class="page-header">
+  <div><a class="text-link back-link" href="/results?run={{ record.run_id }}">Screening run #{{ record.run_id }}</a><h1>{{ record.name }}</h1><p>{{ record.mandate.name }} · Provider {{ provider_label(record.provider) }}</p></div>
+  <a class="button secondary" href="{{ record.website }}" target="_blank" rel="noopener noreferrer">Company website</a>
+</div>
+{% if record.status == 'completed' %}
+<div class="workflow-grid">
+  <div class="stack">
+    <section class="card panel">
+      <div class="panel-heading"><h2>Screening rationale</h2><p>{{ record.rationale }}</p></div>
+      <div class="detail-metrics">
+        <div><span>Current classification</span><strong><span class="pill {{ record.effective|lower }}">{{ record.effective }}</span></strong></div>
+        <div><span>Original classification</span><strong><span class="pill {{ record.classification|lower }}">{{ record.classification }}</span></strong></div>
+        <div><span>Match score</span><strong>{{ record.match_score }} <small>/ 100</small></strong></div>
+        <div><span>Evidence coverage</span><strong>{{ record.coverage }}%</strong></div>
+      </div>
+    </section>
+    <section class="card panel">
+      <div class="panel-heading"><h2>Company profile</h2></div>
+      <dl class="profile-grid">
+      {% for field, value in record.output.profile.items() %}
+        <div><dt>{{ label(field) }}</dt>
+          {% if field in ['products','customers','technologies'] and value %}
+          <dd>{{ value|map(attribute='value')|join(', ') }}
+            <details><summary>Sources</summary>{% for fact in value %}{{ citations(fact.evidence) }}{% endfor %}</details>
+          </dd>
+          {% elif value %}
+          <dd>{% if field == 'revenue' %}{{ value.currency }} {{ '{:,}'.format(value.amount|int if value.amount == (value.amount|int) else value.amount) }} ({{ value.period }}){% else %}{{ value.value }}{% endif %}
+            <details><summary>Sources</summary>{{ citations(value.evidence) }}</details>
+          </dd>
+          {% else %}<dd class="muted">Unknown</dd>{% endif %}
+        </div>
+      {% endfor %}
+      </dl>
+      {% if record.output.missing %}<p class="hint"><strong>Missing information</strong> {{ record.output.missing|map('replace','_',' ')|join(', ') }}.</p>{% endif %}
+    </section>
+    <section class="card panel">
+      <div class="panel-heading"><h2>Criterion assessments</h2><p>Open a criterion to see its explanation and supporting excerpts.</p></div>
+      {% if record.provider != 'demo' %}<p class="hint">Analyst verification is required for qualitative assessments. Check each excerpt against the claim before relying on the result.</p>{% endif %}
+      {% for item in record.output.assessments|sort(attribute='criterion_index') %}
+      {% set criterion = record.mandate.criteria[item.criterion_index] %}
+      {% set tone = {'MATCH':'fit','NO_MATCH':'non-fit','PARTIAL_MATCH':'maybe','UNKNOWN':'neutral'}[item.status] %}
+      {% if criterion.mode == 'exclude' %}{% set tone = {'MATCH':'non-fit','NO_MATCH':'fit'}.get(item.status, tone) %}{% endif %}
+      <details class="assessment">
+        <summary><span><strong>{{ criterion.label }}</strong><small>{{ criterion.mode|capitalize }}</small></span><span class="pill {{ tone }}">{{ item.status|replace('_',' ') }}</span></summary>
+        <p>{{ item.explanation }}</p>{{ citations(item.evidence) }}
+      </details>
+      {% endfor %}
+    </section>
+    <section class="card panel">
+      <details><summary><strong>Retrieved passages ({{ record.passages|length }})</strong></summary>
+        {% for passage in record.passages %}<div class="citation"><small>{{ passage.id }}</small><blockquote>{{ passage.text }}</blockquote><a class="source-url" href="{{ passage.url }}" target="_blank" rel="noopener noreferrer">{{ passage.url }}</a></div>{% endfor %}
+      </details>
+    </section>
+  </div>
+  <aside class="stack">
+    <section class="card panel">
+      <div class="panel-heading"><h2>Analyst review</h2><p>Save your classification and notes. Earlier decisions remain in the history.</p></div>
+      <form id="review-form" data-result="{{ record.id }}">
+        <label for="review-class">Reviewed classification</label>
+        <select id="review-class">{% for status in ['FIT','MAYBE','NON-FIT'] %}<option {% if status == record.effective %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+        <label for="review-notes">Analyst notes</label><textarea id="review-notes" maxlength="4000" rows="4" placeholder="Explain your decision or note follow-up questions.">{{ record.review.notes if record.review else '' }}</textarea>
+        <button class="button primary full" type="submit">Save review</button><p class="error" id="review-error" role="alert"></p>
+      </form>
+      {% if reviews %}<div class="subheading"><h3>Review history</h3></div>{% for review in reviews %}<div class="review-history"><span class="pill {{ review.classification|lower }}">{{ review.classification }}</span><small>{{ review.created_at.strftime('%d %b %Y %H:%M') }} UTC</small>{% if review.notes %}<p>{{ review.notes }}</p>{% endif %}</div>{% endfor %}{% endif %}
+    </section>
+    <section class="card panel">
+      <div class="panel-heading"><h2>Processing details</h2></div>
+      <dl class="key-values"><div><dt>Provider</dt><dd>{{ provider_label(record.provider) }}</dd></div><div><dt>Model</dt><dd>{{ record.model }}</dd></div><div><dt>Latency</dt><dd>{{ record.latency_ms }} ms</dd></div><div><dt>Provider requests</dt><dd>{{ record.usage.requests }}</dd></div><div><dt>Evidence searches</dt><dd>{{ record.usage.tool_calls }}</dd></div><div><dt>Tokens in / out</dt><dd>{{ record.usage.input_tokens }} / {{ record.usage.output_tokens }}</dd></div><div><dt>Estimated cost</dt><dd>{{ '$%.4f'|format(record.cost) if record.cost is not none else 'Unknown' }}</dd></div></dl>
+    </section>
+  </aside>
+</div>
+{% else %}
+<section class="card panel"><div class="panel-heading"><h2>{{ 'Screening failed' if record.status == 'failed' else 'Screening ' ~ record.status }}</h2><p>{{ record.error or 'Check the run for processing progress.' }}</p></div></section>
+{% endif %}
+{% endblock %}

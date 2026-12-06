@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Overview{% endblock %} · DealScreen AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>DealScreen<span class="brand-ai"> AI</span><small>M&amp;A screening workspace</small></span></a>
+    <nav aria-label="Main navigation">
+      <span class="nav-group">Workspace</span>
+      {% for key, href, icon, name in [('dashboard','/','▦','Overview'),('new','/screenings/new','+','New screening'),('results','/results','≡','Screening results'),('mandates','/mandates','◇','Acquisition mandates'),('evaluation','/evaluation','◫','Evaluation')] %}
+      <a href="{{ href }}" {% if nav == key %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">{{ icon }}</span>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-end"><span class="status-point"></span><span>Local workspace<small>SQLite storage</small></span></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span class="crumb-root">Workspace</span><span class="crumb-slash">/</span><strong>{% block breadcrumb %}Overview{% endblock %}</strong>
+      <span class="topbar-end"><span class="mode"><span></span>{{ provider_label(settings.llm_provider) }} default</span></span>
+    </header>
+    <main id="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

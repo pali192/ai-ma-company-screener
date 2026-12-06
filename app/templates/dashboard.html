@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Screening overview</h1><p>Track acquisition screening activity and review the latest results.</p></div>
+  <a class="button primary" href="/screenings/new"><span aria-hidden="true">+</span> New screening</a>
+</div>
+<section class="metric-grid" aria-label="Screening metrics">
+  {% for title, metric, desc, theme, icon in [
+    ('Completed screenings', total, 'Across all runs', 'blue', '▤'),
+    ('Fit', counts['FIT'], 'Aligned with mandate', 'green', '✓'),
+    ('Maybe', counts['MAYBE'], 'Require further review', 'amber', '◷'),
+    ('Non-fit', counts['NON-FIT'], 'Mandate blockers', 'red', '×'),
+    ('Failed screenings', progress.failed, 'Processing errors', 'slate', '!')] %}
+    <article class="card kpi"><span class="kpi-icon {{ theme }}" aria-hidden="true">{{ icon }}</span><div class="metric-title">{{ title }}</div><strong>{{ metric }}</strong><small>{{ desc }}</small></article>
+  {% endfor %}
+</section>
+<div class="dashboard-grid">
+  <section class="card panel">
+    <div class="panel-heading"><h2>Classification distribution</h2><p>Latest analyst review where available</p></div>
+    <div class="distribution">
+      <div class="donut {% if not total %}empty-donut{% endif %}" style="--fit:{{ shares[0] }}%;--maybe:{{ shares[0] + shares[1] }}%" aria-hidden="true">
+        <div><strong>{{ total }}</strong><small>Screened</small></div>
+      </div>
+      <dl class="legend">
+        {% for status, theme, title in [('FIT','green','Fit'),('MAYBE','amber','Maybe'),('NON-FIT','red','Non-fit')] %}
+        <div><dt><i class="swatch {{ theme }}"></i>{{ title }}</dt><dd>{{ counts[status] }}</dd></div>
+        {% endfor %}
+      </dl>
+    </div>
+  </section>
+  <section class="card panel quality">
+    <div class="panel-heading"><h2>Evidence and cost</h2><p>Across all screening runs</p></div>
+    <div class="quality-row"><div><strong>Evidence coverage</strong><small>Average across completed results</small></div><b>{{ (average ~ '%') if average is not none else '—' }}</b></div>
+    <div class="coverage-track" role="meter" aria-label="Average evidence coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ average or 0 }}"><i style="width:{{ average or 0 }}%"></i></div>
+    <div class="quality-row cost"><div><strong>Estimated API cost</strong><small>{% if has_live %}Live provider usage{% else %}Offline demo usage{% endif %}</small></div>
+      <b>{% if cost is not none %}${{ '%.4f'|format(cost) }}{% elif has_live %}Unknown{% else %}$0.00{% endif %}</b></div>
+  </section>
+</div>
+<section class="card">
+  <div class="panel-heading table-heading"><div><h2>Recent screening runs</h2><p>Open a run to inspect its results and export reports.</p></div>{% if recent %}<a class="button secondary" href="/results">View all results</a>{% endif %}</div>
+  {% if recent %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Acquisition mandate</th><th>Run date (UTC)</th><th>Provider</th><th>Companies</th><th>Status</th></tr></thead>
+    <tbody>{% for run, state in recent %}<tr>
+      <td><a class="text-link" href="/results?run={{ run.id }}">{{ run.mandate.name }}</a><small>Run #{{ run.id }}</small></td>
+      <td>{{ run.created_at.strftime('%d %b %Y') }}</td><td>{{ provider_label(run.provider) }}</td><td>{{ state.total }}</td>
+      <td><span class="pill {{ 'fit' if state.done and not state.failed else 'maybe' if state.done else 'neutral' }}">{{ 'Complete' if state.done and not state.failed else 'Complete with errors' if state.done else 'In progress' }}</span></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty"><span class="empty-icon" aria-hidden="true">▤</span><h3>No screening runs yet</h3><p>Preview the fictional longlist and run your first screening with the example mandate.</p><a class="button secondary" href="/screenings/new?sample=1">Load sample longlist</a></div>
+  {% endif %}
+</section>
+{% endblock %}

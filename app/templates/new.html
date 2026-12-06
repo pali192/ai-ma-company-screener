@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}New screening{% endblock %}
+{% block breadcrumb %}New screening{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>New screening</h1><p>Select an acquisition mandate and preview the companies you want to screen.</p></div></div>
+<div class="workflow-grid" id="screening">
+  <div class="stack">
+    <section class="card panel">
+      <div class="panel-heading"><h2>Acquisition mandate</h2><p>Each run saves a snapshot of the criteria.</p></div>
+      <label for="mandate">Mandate</label>
+      <select id="mandate">{% for mandate in mandates %}<option value="{{ mandate.id }}">{{ mandate.name }}</option>{% endfor %}</select>
+    </section>
+    <section class="card panel">
+      <div class="panel-heading"><h2>Company input</h2><p>Add a company or import up to {{ settings.max_companies_per_batch }} rows.</p></div>
+      <form id="manual-form" class="inline-form">
+        <div><label for="company">Company name</label><input id="company" required maxlength="400" placeholder="Enter company name"></div>
+        <div><label for="website">Website</label><input id="website" required maxlength="2048" placeholder="https://websiteurl.example"></div>
+        <button class="button secondary" type="submit">Add company</button>
+      </form>
+      <div class="upload-row">
+        <div><strong>Import a longlist</strong><small>CSV or XLSX, up to 2 MB</small></div>
+        <input type="file" id="upload" accept=".csv,.xlsx" hidden>
+        <button class="button secondary" id="upload-button" type="button">Choose file</button>
+      </div>
+      <div class="sample-links"><span>Fictional sample files</span><a href="/examples/longlist.csv">CSV</a><a href="/examples/longlist.xlsx">XLSX</a><button type="button" class="link-button" id="load-sample">Load sample</button></div>
+    </section>
+    <section class="card" id="preview-card">
+      <div class="panel-heading table-heading"><div><h2>Input preview</h2><p id="preview-summary">Add companies to see validation results.</p></div></div>
+      <p class="hint preview-hint">Ready means the input is valid. Offline fixtures are checked during screening.</p>
+      <div class="table-wrap"><table id="preview-table" hidden>
+        <thead><tr><th>Company</th><th>Website</th><th>Validation</th><th><span class="sr-only">Row action</span></th></tr></thead><tbody></tbody>
+      </table></div>
+    </section>
+  </div>
+  <aside class="card panel config-panel">
+    <div class="panel-heading"><h2>Run configuration</h2><p>Choose how company profiles are generated.</p></div>
+    <label for="provider">AI provider</label>
+    <select id="provider">
+      {% for value in ['demo','openai','anthropic'] %}<option value="{{ value }}" {% if settings.llm_provider == value %}selected{% endif %}>{{ provider_label(value) }}</option>{% endfor %}
+    </select>
+    <p class="hint" id="provider-hint"></p>
+    <p class="hint" id="provider-limits" hidden>Per-run request limit {{ settings.max_provider_requests }}. Estimated per-run spend limit {% if settings.max_spend_usd is not none %}${{ settings.max_spend_usd }} USD{% else %}is unset{% endif %}.</p>
+    <label id="paid-confirm" class="checkbox-label" hidden><input type="checkbox" id="confirm-paid"> I authorize paid API requests for this screening run.</label>
+    <button class="button primary full" id="start-screening" type="button" disabled>Start screening</button>
+    <p id="screening-error" class="error" role="alert"></p>
+  </aside>
+</div>
+{% endblock %}

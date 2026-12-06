@@ -1,0 +1,265 @@
+{
+  "provider": "demo",
+  "model": "offline-fixture-v1",
+  "split": "held-out",
+  "count": 14,
+  "metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "macro_f1": 1.0,
+    "per_class": {
+      "FIT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "NON-FIT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "MAYBE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "confusion_matrix": {
+      "FIT": {
+        "FIT": 5,
+        "NON-FIT": 0,
+        "MAYBE": 0,
+        "FAILED": 0
+      },
+      "NON-FIT": {
+        "FIT": 0,
+        "NON-FIT": 5,
+        "MAYBE": 0,
+        "FAILED": 0
+      },
+      "MAYBE": {
+        "FIT": 0,
+        "NON-FIT": 0,
+        "MAYBE": 4,
+        "FAILED": 0
+      }
+    },
+    "structured_success": 1.0,
+    "evidence_validity": 1.0,
+    "unknown_accuracy": 1.0,
+    "latency_ms": 5.22,
+    "cost": 0.0
+  },
+  "cases": [
+    {
+      "company": "Alpen Takt",
+      "expected": "FIT",
+      "expected_unknown": [],
+      "predicted": "FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 62.878,
+      "cost": 0.0
+    },
+    {
+      "company": "Vistula Plantware",
+      "expected": "FIT",
+      "expected_unknown": [
+        "revenue"
+      ],
+      "predicted": "FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 1.175,
+      "cost": 0.0
+    },
+    {
+      "company": "Morava Shift Systems",
+      "expected": "FIT",
+      "expected_unknown": [
+        "revenue",
+        "employees"
+      ],
+      "predicted": "FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.804,
+      "cost": 0.0
+    },
+    {
+      "company": "Helvetic Process Ledger",
+      "expected": "FIT",
+      "expected_unknown": [],
+      "predicted": "FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.776,
+      "cost": 0.0
+    },
+    {
+      "company": "Lumen Furnace Analytics",
+      "expected": "FIT",
+      "expected_unknown": [],
+      "predicted": "FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.81,
+      "cost": 0.0
+    },
+    {
+      "company": "Edelweiss Guest Houses",
+      "expected": "NON-FIT",
+      "expected_unknown": [
+        "revenue"
+      ],
+      "predicted": "NON-FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.66,
+      "cost": 0.0
+    },
+    {
+      "company": "Brick Orchard Living",
+      "expected": "NON-FIT",
+      "expected_unknown": [
+        "revenue"
+      ],
+      "predicted": "NON-FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.665,
+      "cost": 0.0
+    },
+    {
+      "company": "Arctic Servo Logic",
+      "expected": "NON-FIT",
+      "expected_unknown": [],
+      "predicted": "NON-FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 1.147,
+      "cost": 0.0
+    },
+    {
+      "company": "Atlantic Mill Systems",
+      "expected": "NON-FIT",
+      "expected_unknown": [
+        "revenue"
+      ],
+      "predicted": "NON-FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.867,
+      "cost": 0.0
+    },
+    {
+      "company": "Citrine Route Services",
+      "expected": "NON-FIT",
+      "expected_unknown": [
+        "revenue"
+      ],
+      "predicted": "NON-FIT",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.728,
+      "cost": 0.0
+    },
+    {
+      "company": "Vertex Assembly Partners",
+      "expected": "MAYBE",
+      "expected_unknown": [
+        "industry",
+        "revenue",
+        "employees"
+      ],
+      "predicted": "MAYBE",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.58,
+      "cost": 0.0
+    },
+    {
+      "company": "Boreal Foundry Data",
+      "expected": "MAYBE",
+      "expected_unknown": [
+        "industry",
+        "revenue"
+      ],
+      "predicted": "MAYBE",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.669,
+      "cost": 0.0
+    },
+    {
+      "company": "Tauern Werkplattform",
+      "expected": "MAYBE",
+      "expected_unknown": [
+        "country",
+        "revenue"
+      ],
+      "predicted": "MAYBE",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.723,
+      "cost": 0.0
+    },
+    {
+      "company": "Quartz Operations Studio",
+      "expected": "MAYBE",
+      "expected_unknown": [
+        "industry",
+        "revenue",
+        "employees"
+      ],
+      "predicted": "MAYBE",
+      "unknown_correct": 4,
+      "unknown_disagreements": [],
+      "structured": true,
+      "evidence_valid": true,
+      "error": null,
+      "latency_ms": 0.552,
+      "cost": 0.0
+    }
+  ]
+}

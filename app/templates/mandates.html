@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Acquisition mandates{% endblock %}
+{% block breadcrumb %}Acquisition mandates{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Acquisition mandates</h1><p>Define the criteria that guide screening decisions.</p></div><button id="new-mandate" class="button primary" type="button">+ New mandate</button></div>
+<div class="mandate-grid" id="mandate-page">
+  <section class="card panel mandate-list">
+    <h2>Saved mandates</h2>
+    {% for mandate in mandates %}<button type="button" class="mandate-item" data-mandate="{{ mandate.id }}"><strong>{{ mandate.name }}</strong><small>{{ mandate.definition.criteria|length }} criteria</small></button>{% endfor %}
+  </section>
+  <form class="card panel" id="mandate-form">
+    <div class="panel-heading"><h2 id="editor-title">Mandate details</h2><p>Required criteria and exclusions govern eligibility. Preferences contribute to the match score.</p></div>
+    <input type="hidden" id="mandate-id">
+    <div class="stack compact">
+      <div><label for="mandate-name">Mandate name</label><input id="mandate-name" maxlength="400" required placeholder="e.g. Industrial software acquisition"></div>
+      <div><label for="mandate-description">Description</label><textarea id="mandate-description" rows="2" maxlength="3000" placeholder="Summarize the acquisition objective."></textarea></div>
+      <div><label for="mandate-instructions">Additional screening instructions</label><textarea id="mandate-instructions" rows="2" maxlength="4000" placeholder="Optional guidance for live screening."></textarea></div>
+    </div>
+    <div class="subheading"><h3>Screening criteria</h3><button class="button secondary small-button" type="button" id="add-criterion">+ Add criterion</button></div>
+    <div id="criteria" class="stack compact"></div>
+    <p id="mandate-message" class="error" role="status"></p>
+    <button type="submit" class="button primary">Save mandate</button>
+  </form>
+</div>
+<template id="criterion-template">
+  <fieldset class="criterion-editor">
+    <legend>Criterion</legend>
+    <div class="criterion-grid">
+      <label>Label<input name="label" required maxlength="400" placeholder="Target industry"></label>
+      <label>Field<select name="field">
+        {% for field in ['industry','country','business_model','products','commercial_model','customers','technologies','employees','revenue','ownership','description','other'] %}<option value="{{ field }}">{{ label(field) }}</option>{% endfor %}
+      </select></label>
+      <label>Priority<select name="mode"><option value="required">Required</option><option value="preferred">Preferred</option><option value="exclude">Exclusion</option></select></label>
+    </div>
+    <label class="criterion-terms">Terms, separated by commas<input name="terms" placeholder="Industrial software, Industrial IoT"></label>
+    <div class="criterion-grid criterion-numeric" hidden>
+      <label>Minimum<input name="minimum" type="number" step="any" min="0"></label>
+      <label>Maximum<input name="maximum" type="number" step="any" min="0"></label>
+      <label class="criterion-currency">Currency (ISO code)<input name="currency" maxlength="3" placeholder="EUR"></label>
+    </div>
+    <button type="button" class="link-button remove-criterion">Remove criterion</button>
+  </fieldset>
+</template>
+{% endblock %}
